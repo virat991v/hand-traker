@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Air Writer - Futuristic Hand Drawing</title>
+    <!-- Google Fonts for modern typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- MediaPipe Hands & Camera Utils via CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+</head>
+<body>
+    <!-- Background blurred video -->
+    <div class="video-container">
+        <video class="input_video" autoplay playsinline></video>
+        <div class="overlay-dark"></div>
+    </div>
+
+    <!-- The interactive canvas where drawing happens -->
+    <canvas class="output_canvas" id="canvas"></canvas>
+
+    <!-- UI Overlay container -->
+    <div class="ui-layer">
+        <header>
+            <h1>Air Writer</h1>
+            <p>Draw with your hand <span class="neon-text">in the air</span></p>
+        </header>
+        
+        <div class="status-indicator">
+            <span class="status-dot"></span>
+            <span id="currentStatus">Starting Camera...</span>
+        </div>
+
+        <!-- Floating Glassmorphism Toolbar -->
+        <div class="toolbar">
+            <div class="tool-section">
+                <label>Current Tool</label>
+                <div class="tool-active" id="activeToolInfo">Loading</div>
+            </div>
+            
+            <div class="tool-section">
+                <label>Color</label>
+                <div class="color-picker-wrapper">
+                    <input type="color" id="myColor" value="#00ffff" title="Choose color">
+                </div>
+            </div>
+
+            <div class="tool-section">
+                <label>Brush Size</label>
+                <input type="range" id="myRange" min="2" max="50" value="10">
+            </div>
+
+            <div class="tool-section actions">
+                <button id="clearBtn">Clear Canvas</button>
+            </div>
+        </div>
+
+        <div class="instructions panel">
+            <h3>Gestures</h3>
+            <ul>
+                <li>👆 <b class="gesture-name">Draw:</b> Index finger up</li>
+                <li>✌️ <b class="gesture-name">Pause:</b> Two fingers up</li>
+                <li>🤏 <b class="gesture-name">Erase:</b> Pinch index & thumb</li>
+                <li>🖐️ <b class="gesture-name">Clear:</b> Open palm</li>
+                <li>🤙 <b class="gesture-name">Color:</b> Three fingers</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="app.js"></script>
+</body>
+</html>

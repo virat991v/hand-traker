@@ -1,0 +1,319 @@
+:root {
+    --bg-color: #050a12;
+    --glass-bg: rgba(16, 25, 43, 0.4);
+    --glass-border: rgba(255, 255, 255, 0.1);
+    --text-primary: #ffffff;
+    --text-secondary: #aaaaaa;
+    --neon-cyan: #00e5ff;
+    --neon-magenta: #ff00ff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Outfit', sans-serif;
+    user-select: none;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-primary);
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+}
+
+/* Background video styles */
+.video-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 1;
+    overflow: hidden;
+}
+
+.input_video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1); /* Keep video as a mirror visually */
+    filter: blur(25px);
+    opacity: 0.6;
+}
+
+.overlay-dark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, rgba(5,10,18,0.5) 0%, rgba(3,5,10,0.85) 100%);
+    z-index: 2;
+}
+
+/* Canvas styling */
+.output_canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 5;
+    /* Removed transform: scaleX(-1) so that JS coordinate math remains 1:1 and we can use a DOM cursor properly */
+}
+
+/* UI Overlay */
+.ui-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 10;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 2.5rem;
+}
+
+.ui-layer > * {
+    pointer-events: auto;
+}
+
+/* Header */
+header h1 {
+    font-size: 3rem;
+    font-weight: 600;
+    letter-spacing: 2.5px;
+    margin-bottom: 0.2rem;
+}
+
+header p {
+    font-size: 1.2rem;
+    color: var(--text-secondary);
+}
+
+.neon-text {
+    color: var(--neon-cyan);
+    text-shadow: 0 0 10px rgba(0, 229, 255, 0.6), 0 0 20px rgba(0, 229, 255, 0.3);
+    font-weight: 600;
+}
+
+/* Status Indicator */
+.status-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: var(--glass-bg);
+    padding: 0.6rem 1.2rem;
+    border-radius: 20px;
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    margin-top: 1rem;
+    width: fit-content;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: #ffaa00;
+    box-shadow: 0 0 10px #ffaa00;
+    animation: pulse 1.5s infinite;
+}
+
+.status-dot.ready {
+    background-color: #00ff00;
+    box-shadow: 0 0 10px #00ff00;
+}
+
+/* Floating Toolbar */
+.toolbar {
+    align-self: center;
+    background: rgba(16, 25, 43, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    padding: 1.5rem 2.5rem;
+    border-radius: 25px;
+    display: flex;
+    gap: 2.5rem;
+    align-items: center;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.6);
+    margin-bottom: 2rem;
+    transition: all 0.3s ease;
+}
+
+.tool-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+}
+
+.tool-section label {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    letter-spacing: 1.5px;
+}
+
+.tool-active {
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--neon-cyan);
+    text-shadow: 0 0 8px rgba(0, 229, 255, 0.5);
+    min-width: 120px;
+}
+
+/* Color Picker input */
+.color-picker-wrapper {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    transition: border-color 0.3s;
+}
+
+.color-picker-wrapper:hover {
+    border-color: rgba(255, 255, 255, 0.6);
+}
+
+input[type="color"] {
+    appearance: none;
+    background: none;
+    border: none;
+    width: 150%;
+    height: 150%;
+    cursor: pointer;
+    position: absolute;
+    top: -25%;
+    left: -25%;
+}
+
+input[type="color"]::-webkit-color-swatch-wrapper {
+    padding: 0;
+}
+
+input[type="color"]::-webkit-color-swatch {
+    border: none;
+}
+
+/* Range Slider */
+input[type="range"] {
+    -webkit-appearance: none;
+    width: 140px;
+    background: transparent;
+    margin-top: 5px;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    height: 20px;
+    width: 20px;
+    border-radius: 50%;
+    background: var(--neon-cyan);
+    cursor: pointer;
+    margin-top: -8px;
+    box-shadow: 0 0 12px var(--neon-cyan);
+    transition: transform 0.2s;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+    width: 100%;
+    height: 4px;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 2px;
+}
+
+/* Button */
+button {
+    background: rgba(255, 0, 255, 0.1);
+    border: 1px solid var(--neon-magenta);
+    color: white;
+    padding: 0.9rem 1.8rem;
+    border-radius: 12px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 15px rgba(255, 0, 255, 0.2);
+    letter-spacing: 0.5px;
+}
+
+button:hover {
+    background: var(--neon-magenta);
+    box-shadow: 0 0 25px rgba(255, 0, 255, 0.6);
+    transform: translateY(-2px);
+}
+
+button:active {
+    transform: translateY(0);
+}
+
+/* Instructions Panel */
+.instructions {
+    position: absolute;
+    bottom: 2.5rem;
+    right: 2.5rem;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    padding: 1.8rem;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.instructions h3 {
+    margin-bottom: 1.2rem;
+    font-size: 1.3rem;
+    color: var(--neon-cyan);
+    letter-spacing: 1px;
+}
+
+.instructions ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.instructions li {
+    font-size: 1.05rem;
+    display: flex;
+    align-items: center;
+    color: var(--text-secondary);
+}
+
+.gesture-name {
+    color: white;
+    margin: 0 8px;
+}
+
+/* Animations */
+@keyframes pulse {
+    0% { transform: scale(0.95); opacity: 0.6; }
+    50% { transform: scale(1.15); opacity: 1; }
+    100% { transform: scale(0.95); opacity: 0.6; }
+}
+
+/* Responsive configurations */
+@media (max-width: 900px) {
+    .ui-layer { padding: 1.5rem; }
+    .toolbar { flex-wrap: wrap; justify-content: center; transform: scale(0.9); margin-bottom: 1rem; padding: 1.5rem;}
+    header h1 { font-size: 2.2rem; }
+    .instructions { display: none; } /* Hide instructions on small screens for clearer viewing */
+}
